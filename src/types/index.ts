@@ -49,6 +49,7 @@ export interface DashboardData {
   todaySales: number;
   todayMoneyReceived: number;
   todayExpenses: number;
+  recordedCashSurplus: number;
   outstandingCredit: number;
   returningCustomers: number;
   transactions: Transaction[];
@@ -112,6 +113,21 @@ export interface VoiceResponse {
   committed_transaction_id: string | null;
   audio_url: string | null;
   error: string | null;
+  /** What the backend did with the input; lets the UI label fallbacks honestly. */
+  input_source?: 'stt' | 'text_hint' | 'control' | null;
+  understanding?: 'groq' | 'rules' | null;
+  understanding_note?: string;
+  speech_source?: 'sarvam' | null;
+  tts_error?: string | null;
+  ui_action?: { type: 'navigate'; to: string } | { type: 'language'; code: LanguageCode } | null;
+}
+
+export interface ProviderStatus { status: string; detail?: string }
+export interface Readiness {
+  database: ProviderStatus;
+  speech_to_text: ProviderStatus;
+  text_to_speech: ProviderStatus;
+  llm: ProviderStatus;
 }
 
 export interface SystemStatus {

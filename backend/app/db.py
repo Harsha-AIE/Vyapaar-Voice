@@ -45,6 +45,7 @@ class Sale(Base):
     transaction_date: Mapped[date] = mapped_column(Date, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     idempotency_key: Mapped[str] = mapped_column(String(80))
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 class Expense(Base):
     __tablename__ = "expenses"
@@ -57,6 +58,7 @@ class Expense(Base):
     transaction_date: Mapped[date] = mapped_column(Date, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     idempotency_key: Mapped[str] = mapped_column(String(80))
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 class Payment(Base):
     __tablename__ = "payments"
@@ -68,6 +70,7 @@ class Payment(Base):
     payment_date: Mapped[date] = mapped_column(Date, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     idempotency_key: Mapped[str] = mapped_column(String(80))
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     allocations: Mapped[list["PaymentAllocation"]] = relationship(back_populates="payment")
 
 class PaymentAllocation(Base):
@@ -98,8 +101,29 @@ class AuditLog(Base):
     updated_values: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
+class TurnLog(Base):
+    """Request-level idempotency: a repeated (session_id, request_id) replays the stored response."""
+    __tablename__ = "voice_turn_log"
+    __table_args__ = (UniqueConstraint("session_id", "request_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[str] = mapped_column(String(40), index=True)
+    request_id: Mapped[str] = mapped_column(String(80))
+    response: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+def _upgrade(bind):
+    """Idempotent in-place schema upgrade for databases created by earlier versions (no data is touched)."""
+    from sqlalchemy import inspect, text
+    insp = inspect(bind)
+    with bind.begin() as c:
+        for table in ("sales", "expenses", "payments"):
+            if table in insp.get_table_names() and "voided_at" not in {col["name"] for col in insp.get_columns(table)}:
+                c.execute(text(f"ALTER TABLE {table} ADD COLUMN voided_at DATETIME"))
+
 def init_db(bind=None):
-    Base.metadata.create_all(bind or engine)
+    bind = bind or engine
+    Base.metadata.create_all(bind)
+    _upgrade(bind)
     with SessionLocal() as s:
         if not s.get(Business, 1):
             s.add(Business(id=1)); s.commit()

@@ -10,7 +10,7 @@ export default function Dashboard() {
   const { data, error, loading } = useApiData(() => api.getDashboard(), [api, version]);
   if (loading && !data) return <p role="status">…</p>;
   if (error || !data) return <p role="alert" className="text-red-700">{t('backendUnavailable')}</p>;
-  const cards: [string, number][] = [[t('todaySales'), data.todaySales], [t('moneyReceived'), data.todayMoneyReceived], [t('todayExpenses'), data.todayExpenses], [t('outstandingCredit'), data.outstandingCredit]];
+  const cards: [string, number][] = [[t('todaySales'), data.todaySales], [t('moneyReceived'), data.todayMoneyReceived], [t('todayExpenses'), data.todayExpenses], [t('outstandingCredit'), data.outstandingCredit], [t('cashSurplus'), data.recordedCashSurplus]];
   const empty = data.transactions.length === 0;
   return (
     <div className="space-y-4">

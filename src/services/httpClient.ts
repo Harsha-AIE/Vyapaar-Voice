@@ -2,12 +2,12 @@ import type {
   CustomerDetail,
   CustomerSummary,
   DashboardData,
+  Readiness,
   SummaryReport,
   Transaction,
   VoiceResponse,
 } from '@/types';
 import type { ApiClient, ApiResult, VoiceControl, VoiceTurnInput } from '@/services/api';
-import { ApiError } from '@/services/api';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
 
@@ -93,8 +93,12 @@ export class HttpApiClient implements ApiClient {
     });
   }
 
-  deleteTransaction(): Promise<ApiResult<{ deleted: boolean }>> {
-    return Promise.reject(new ApiError('deleteTransaction is not part of the backend contract yet', 'bad_request'));
+  reverseTransaction(transactionId: string) {
+    return request<{ reversed: boolean }>(`/transactions/${encodeURIComponent(transactionId)}/reverse`, { method: 'POST' });
+  }
+
+  getReadiness() {
+    return request<Readiness>('/ready');
   }
 }
 

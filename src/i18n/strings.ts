@@ -7,6 +7,22 @@ import type { LanguageCode } from '@/types';
 type Dict = Partial<Record<LanguageCode, string>> & { en: string };
 
 export const strings: Record<string, Dict> = {
+  reverse: { en: 'Reverse', te: 'రద్దు చేయి', hi: 'रद्द करें' },
+  reverseAsk: { en: 'Reverse this entry? It will be removed from your totals (an audit record is kept).', te: 'ఈ నమోదును రద్దు చేయాలా? ఇది మీ లెక్కల నుండి తొలగిపోతుంది.', hi: 'इस प्रविष्टि को रद्द करें? यह आपके हिसाब से हट जाएगा।' },
+  browserVoice: { en: 'Browser voice (fallback)', te: 'బ్రౌజర్ వాయిస్ (ప్రత్యామ్నాయం)', hi: 'ब्राउज़र आवाज़ (विकल्प)' },
+  rulesMode: { en: 'Understood with basic rules (AI model unavailable)', te: 'ప్రాథమిక నియమాలతో అర్థం చేసుకున్నాను (AI అందుబాటులో లేదు)', hi: 'सरल नियमों से समझा (AI उपलब्ध नहीं)' },
+  providerStatus: { en: 'Service status', te: 'సేవల స్థితి', hi: 'सेवाओं की स्थिति' },
+  speechToText: { en: 'Speech recognition (Sarvam)', te: 'స్పీచ్ గుర్తింపు (Sarvam)', hi: 'आवाज़ पहचान (Sarvam)' },
+  textToSpeech: { en: 'Spoken replies (Sarvam)', te: 'మాట్లాడే సమాధానాలు (Sarvam)', hi: 'बोले गए जवाब (Sarvam)' },
+  llmStatus: { en: 'Understanding (Groq)', te: 'అర్థం చేసుకోవడం (Groq)', hi: 'समझ (Groq)' },
+  status_not_configured: { en: 'Not configured', te: 'సెట్ చేయలేదు', hi: 'कॉन्फ़िगर नहीं' },
+  status_configured_unverified: { en: 'Configured, not yet verified', te: 'సెట్ చేశారు, ఇంకా ధృవీకరించలేదు', hi: 'कॉन्फ़िगर, अभी सत्यापित नहीं' },
+  status_verified: { en: 'Working', te: 'పనిచేస్తోంది', hi: 'चल रहा है' },
+  status_auth_failed: { en: 'Key rejected', te: 'కీ తిరస్కరించబడింది', hi: 'कुंजी अस्वीकृत' },
+  status_unreachable: { en: 'Unreachable', te: 'చేరుకోలేము', hi: 'पहुँच से बाहर' },
+  status_unavailable: { en: 'Temporarily unavailable', te: 'తాత్కాలికంగా అందుబాటులో లేదు', hi: 'अस्थायी रूप से अनुपलब्ध' },
+  status_ok: { en: 'OK', te: 'సరే', hi: 'ठीक' },
+  replay: { en: 'Replay', te: 'మళ్లీ వినండి', hi: 'फिर सुनें' },
   appName: { en: 'VyaparVoice', te: 'వ్యాపార్‌వాయిస్', hi: 'व्यापारवॉइस' },
   tagline: { en: 'Your Voice. Your Business.', te: 'మీ స్వరం. మీ వ్యాపారం.', hi: 'आपकी आवाज़। आपका व्यापार।' },
   previewMode: { en: 'Preview Mode', te: 'ప్రివ్యూ మోడ్', hi: 'प्रीव्यू मोड' },

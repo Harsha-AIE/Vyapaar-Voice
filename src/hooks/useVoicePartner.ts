@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ApiClient, VoiceControl } from '@/services/api';
-import type { LanguageCode, TransactionPreview, VoiceIntent, VoiceTurnState } from '@/types';
+import type { LanguageCode, VoiceResponse, TransactionPreview, VoiceIntent, VoiceTurnState } from '@/types';
 
 interface UseVoicePartnerOptions {
   api: ApiClient;
@@ -20,6 +20,11 @@ export interface VoicePartnerTurn {
   /** Backend-generated speech for assistantText, or null when synthesis is unavailable. */
   audioUrl: string | null;
   error: string | null;
+  uiAction?: VoiceResponse['ui_action'];
+  speechSource?: 'sarvam' | null;
+  understanding?: 'groq' | 'rules' | null;
+  inputSource?: 'stt' | 'text_hint' | 'control' | null;
+  ttsError?: string | null;
 }
 
 export interface VoicePartnerApi {
@@ -173,6 +178,11 @@ function mapResponse(value: unknown): VoicePartnerTurn {
     committed_transaction_id: string | null;
     audio_url: string | null;
     error: string | null;
+    ui_action?: VoiceResponse['ui_action'];
+    speech_source?: 'sarvam' | null;
+    understanding?: 'groq' | 'rules' | null;
+    input_source?: 'stt' | 'text_hint' | 'control' | null;
+    tts_error?: string | null;
   };
   return {
     turnId: v.turn_id,
@@ -186,6 +196,11 @@ function mapResponse(value: unknown): VoicePartnerTurn {
     committedTransactionId: v.committed_transaction_id,
     audioUrl: v.audio_url ?? null,
     error: v.error,
+    uiAction: v.ui_action ?? null,
+    speechSource: v.speech_source ?? null,
+    understanding: v.understanding ?? null,
+    inputSource: v.input_source ?? null,
+    ttsError: v.tts_error ?? null,
   };
 }
 

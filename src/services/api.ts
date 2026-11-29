@@ -2,6 +2,7 @@ import type {
   CustomerDetail,
   CustomerSummary,
   DashboardData,
+  Readiness,
   LanguageCode,
   SummaryReport,
   Transaction,
@@ -40,7 +41,9 @@ export interface ApiClient {
   sendVoiceTurn(input: VoiceTurnInput): Promise<ApiResult<VoiceResponse>>;
   synthesizeSpeech(text: string, language: LanguageCode): Promise<ApiResult<{ audio_url: string }>>;
   /** Local preview convenience: remove a transaction. Returns not_supported on the real backend until specified. */
-  deleteTransaction(transactionId: string): Promise<ApiResult<{ deleted: boolean }>>;
+  /** Reversal keeps an audit trail; the record leaves all totals and balances. */
+  reverseTransaction(transactionId: string): Promise<ApiResult<{ reversed: boolean }>>;
+  getReadiness(): Promise<ApiResult<Readiness>>;
 }
 
 export class ApiError extends Error {

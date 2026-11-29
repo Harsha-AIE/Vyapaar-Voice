@@ -10,8 +10,8 @@ export const LANGUAGES: Array<{
   { code: 'te', nativeName: 'తెలుగు', englishName: 'Telugu', available: true, speechTag: 'te-IN' },
   { code: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', available: true, speechTag: 'hi-IN' },
   { code: 'en', nativeName: 'English', englishName: 'English', available: true, speechTag: 'en-IN' },
-  { code: 'ta', nativeName: 'தமிழ்', englishName: 'Tamil', available: false, speechTag: 'ta-IN' },
-  { code: 'kn', nativeName: 'ಕನ್ನಡ', englishName: 'Kannada', available: false, speechTag: 'kn-IN' },
+  { code: 'ta', nativeName: 'தமிழ்', englishName: 'Tamil', available: true, speechTag: 'ta-IN' },
+  { code: 'kn', nativeName: 'ಕನ್ನಡ', englishName: 'Kannada', available: true, speechTag: 'kn-IN' },
 ];
 
 export function isLanguageCode(value: string | null): value is LanguageCode {
