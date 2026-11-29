@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil',
+    'Noto Sans Kannada', system-ui, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --background: 60 20% 96%;        /* #F8F7F2 warm */
+  --foreground: 128 19% 11%;       /* #17251C */
+  --card: 0 0% 100%;
+  --card-foreground: 128 19% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 128 19% 11%;
+  --primary: 145 61% 20%;          /* #14532D forest */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 142 76% 36%;        /* #16A34A emerald */
+  --secondary-foreground: 0 0% 100%;
+  --muted: 45 15% 91%;
+  --muted-foreground: 128 8% 36%;
+  --accent: 28 90% 44%;            /* #D97706 amber */
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;        /* #DC2626 */
+  --destructive-foreground: 0 0% 100%;
+  --success: 142 76% 36%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 128 19% 11%;
+  --info: 199 89% 48%;
+  --info-foreground: 0 0% 100%;
+  --border: 40 12% 87%;
+  --input: 40 12% 82%;
+  --ring: 145 61% 20%;
+  --chart-1: 145 61% 20%;
+  --chart-2: 142 76% 36%;
+  --chart-3: 28 90% 44%;
+  --chart-4: 199 89% 48%;
+  --chart-5: 0 72% 51%;
+  --radius: 1rem;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible {
+  outline: 3px solid hsl(var(--accent));
+  outline-offset: 2px;
+}
+
+/* numerals stay latin across scripts */
+.num {
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
