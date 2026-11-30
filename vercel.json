@@ -1,14 +1,28 @@
 {
-  "experimentalServices": {
-    "app": {
-      "entrypoint": ".",
-      "framework": "vite",
-      "routePrefix": "/"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": ".",
+      "framework": "vite"
     },
     "backend": {
-      "entrypoint": "backend/app/main.py",
+      "root": "backend/",
       "framework": "fastapi",
-      "routePrefix": "/api"
+      "entrypoint": "app.main:app"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ]
 }
