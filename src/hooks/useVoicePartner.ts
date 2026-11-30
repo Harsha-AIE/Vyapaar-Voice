@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ApiClient, VoiceControl } from '@/services/api';
-import type { LanguageCode, VoiceResponse, TransactionPreview, VoiceIntent, VoiceTurnState } from '@/types';
+import type { ApiClient, ApiResult, VoiceControl } from '@/services/api';
+import type { LanguageCode, TransactionPreview, VoiceIntent, VoiceResponse, VoiceSessionState, VoiceTurnState } from '@/types';
+import { clearConversation, defaultStore, enqueue, saveConversation, type QueueItem } from '@/services/offlineQueue';
 
 interface UseVoicePartnerOptions {
   api: ApiClient;
@@ -20,9 +21,12 @@ export interface VoicePartnerTurn {
   /** Backend-generated speech for assistantText, or null when synthesis is unavailable. */
   audioUrl: string | null;
   error: string | null;
+  /** True when the request is waiting in the offline outbox: it has NOT reached the server and nothing is saved. */
+  queued?: boolean;
   uiAction?: VoiceResponse['ui_action'];
   speechSource?: 'sarvam' | null;
   understanding?: 'groq' | 'rules' | null;
+  understandingNote?: string;
   inputSource?: 'stt' | 'text_hint' | 'control' | null;
   ttsError?: string | null;
 }
@@ -37,12 +41,25 @@ export interface VoicePartnerApi {
   submitTurn: (input: { audio: Blob | null; requestId: string; textHint?: string }) => Promise<VoicePartnerTurn | null>;
   submitControl: (control: VoiceControl) => Promise<VoicePartnerTurn | null>;
   reset: () => void;
+  /** Adopt a response that arrived outside the normal flow (offline outbox flush). */
+  acceptResponse: (v: VoiceResponse) => void;
+  /** Resume an interrupted conversation from the server's description of it. */
+  restore: (sessionId: string, s: VoiceSessionState) => void;
+  getSessionId: () => string | null;
 }
 
 let requestCounter = 0;
 export function nextRequestId(): string {
   requestCounter += 1;
-  return `req-${Date.now()}-${requestCounter}`;
+  const rand = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${requestCounter}`;
+  return `req-${rand}`;
+}
+
+type Draft = Pick<QueueItem, 'requestId' | 'kind' | 'control' | 'audio'>;
+
+function localTurn(lang: string, assistantText: string, extra: Partial<VoicePartnerTurn> = {}): VoicePartnerTurn {
+  return { turnId: 'local', state: 'error', transcript: null, detectedLanguage: lang, intent: null, assistantText, requiresConfirmation: false,
+    transactionPreview: null, committedTransactionId: null, audioUrl: null, error: null, ...extra };
 }
 
 /** Runs the multi-turn voice conversation against the API client, keeping session + turn state. */
@@ -54,77 +71,51 @@ export function useVoicePartner({ api, language }: UseVoicePartnerOptions): Voic
   const langRef = useRef<string>(language());
   langRef.current = language();
 
-  const ensureSession = useCallback(async (): Promise<string | null> => {
-    if (sessionIdRef.current) return sessionIdRef.current;
-    const result = await api.startVoiceSession();
-    if (!result.ok) {
-      setLocalState('error');
-      setTurn({
-        turnId: 'local',
-        state: 'error',
-        transcript: null,
-        detectedLanguage: langRef.current,
-        intent: null,
-        assistantText: 'backendUnavailable',
-        requiresConfirmation: false,
-        transactionPreview: null,
-        committedTransactionId: null,
-        error: result.error ?? null,
-            audioUrl: null,
-      });
-      return null;
-    }
-    sessionIdRef.current = result.value.session_id;
-    return result.value.session_id;
-  }, [api]);
+  const apply = useCallback((v: VoiceResponse) => {
+    const mapped = mapResponse(v);
+    sessionIdRef.current = v.session_id;
+    setTurn(mapped); setLocalState(mapped.state);
+    // Remember an unfinished conversation so a reload can resume it; forget it once it is finished.
+    if (mapped.requiresConfirmation || mapped.state === 'asking_missing_info') void saveConversation(defaultStore, v.session_id).catch(() => undefined);
+    else void clearConversation(defaultStore).catch(() => undefined);
+    return mapped;
+  }, []);
 
   const runTurn = useCallback(
-    async (build: (sessionId: string) => Promise<ApiResultLike>): Promise<VoicePartnerTurn | null> => {
+    async (build: (sessionId: string) => Promise<ApiResult<VoiceResponse>>, draft?: Draft): Promise<VoicePartnerTurn | null> => {
       setBusy(true);
-      try {
-        const sessionId = await ensureSession();
-        if (!sessionId) return null;
-        const result = await build(sessionId);
-        if (!result.ok) {
-          setLocalState('error');
-          const failed: VoicePartnerTurn = {
-            turnId: 'local',
-            state: 'error',
-            transcript: null,
-            detectedLanguage: langRef.current,
-            intent: null,
-            assistantText: 'backendUnavailable',
-            requiresConfirmation: false,
-            transactionPreview: null,
-            committedTransactionId: null,
-            error: result.error ?? null,
-            audioUrl: null,
-          };
-          setTurn(failed);
-          return failed;
+      const fail = async (r: Extract<ApiResult<unknown>, { ok: false }>, sessionId: string | null) => {
+        if (r.kind === 'network' && draft) {
+          await enqueue(defaultStore, { ...draft, sessionId, language: langRef.current as LanguageCode });
+          const q = localTurn(langRef.current, 'queuedOffline', { queued: true, state: 'idle' });
+          setLocalState('idle'); setTurn(q); return q;
         }
-        const mapped = mapResponse(result.value);
-        setTurn(mapped);
-        setLocalState(mapped.state);
-        return mapped;
+        const t = localTurn(langRef.current, r.kind === 'unauthorized' ? 'sessionExpired' : 'backendUnavailable', { error: r.error });
+        setLocalState('error'); setTurn(t); return t;
+      };
+      try {
+        let sid = sessionIdRef.current;
+        if (!sid) {
+          const s = await api.startVoiceSession(langRef.current as LanguageCode);
+          if (!s.ok) return await fail(s, null);
+          sid = s.value.session_id; sessionIdRef.current = sid;
+        }
+        const result = await build(sid);
+        if (!result.ok) return await fail(result, sid);
+        return apply(result.value);
       } finally {
         setBusy(false);
       }
     },
-    [ensureSession],
+    [api, apply],
   );
 
   const submitTurn = useCallback<VoicePartnerApi['submitTurn']>(
     ({ audio, requestId, textHint }) => {
       setLocalState('processing_audio');
-      return runTurn((sessionId) =>
-        api.sendVoiceTurn({
-          sessionId,
-          audio,
-          language: langRef.current as LanguageCode,
-          requestId,
-          textHint,
-        }),
+      return runTurn(
+        (sessionId) => api.sendVoiceTurn({ sessionId, audio, language: langRef.current as LanguageCode, requestId, textHint }),
+        audio ? { requestId, kind: 'audio', audio } : undefined,     // dev text hints are never queued
       );
     },
     [api, runTurn],
@@ -132,17 +123,12 @@ export function useVoicePartner({ api, language }: UseVoicePartnerOptions): Voic
 
   const submitControl = useCallback<VoicePartnerApi['submitControl']>(
     (control) => {
-      const sessionId = sessionIdRef.current;
-      if (!sessionId) return Promise.resolve(null);
+      if (!sessionIdRef.current) return Promise.resolve(null);
       setLocalState('processing_audio');
-      return runTurn((sid) =>
-        api.sendVoiceTurn({
-          sessionId: sid,
-          audio: null,
-          language: langRef.current as LanguageCode,
-          requestId: nextRequestId(),
-          control,
-        }),
+      const requestId = nextRequestId();
+      return runTurn(
+        (sid) => api.sendVoiceTurn({ sessionId: sid, audio: null, language: langRef.current as LanguageCode, requestId, control }),
+        { requestId, kind: 'control', control },
       );
     },
     [api, runTurn],
@@ -154,15 +140,15 @@ export function useVoicePartner({ api, language }: UseVoicePartnerOptions): Voic
     setLocalState('idle');
   }, []);
 
+  const restore = useCallback<VoicePartnerApi['restore']>((sessionId, s) => {
+    sessionIdRef.current = sessionId;
+    setTurn(localTurn(s.language, s.assistant_text ?? '', { turnId: 'restored', state: s.state, requiresConfirmation: s.requires_confirmation, transactionPreview: s.transaction_preview }));
+    setLocalState(s.state);
+  }, []);
+
   useEffect(() => () => reset(), [reset]);
 
-  return { turn, busy, localState, setLocalState, submitTurn, submitControl, reset };
-}
-
-interface ApiResultLike {
-  ok: boolean;
-  value?: unknown;
-  error?: string;
+  return { turn, busy, localState, setLocalState, submitTurn, submitControl, reset, acceptResponse: (v) => { apply(v); }, restore, getSessionId: () => sessionIdRef.current };
 }
 
 function mapResponse(value: unknown): VoicePartnerTurn {
@@ -181,6 +167,7 @@ function mapResponse(value: unknown): VoicePartnerTurn {
     ui_action?: VoiceResponse['ui_action'];
     speech_source?: 'sarvam' | null;
     understanding?: 'groq' | 'rules' | null;
+    understanding_note?: string;
     input_source?: 'stt' | 'text_hint' | 'control' | null;
     tts_error?: string | null;
   };
@@ -199,6 +186,7 @@ function mapResponse(value: unknown): VoicePartnerTurn {
     uiAction: v.ui_action ?? null,
     speechSource: v.speech_source ?? null,
     understanding: v.understanding ?? null,
+    understandingNote: v.understanding_note,
     inputSource: v.input_source ?? null,
     ttsError: v.tts_error ?? null,
   };

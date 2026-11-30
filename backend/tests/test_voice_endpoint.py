@@ -76,7 +76,7 @@ def test_reverse_endpoint_and_edit_endpoint(client, db):
     assert client.patch(f"/api/v1/transactions/expense:{e.id}", json={"amount": 400}).status_code == 200
     assert client.get("/api/v1/dashboard").json()["todayExpenses"] == 400
     assert client.post(f"/api/v1/transactions/sale:{s.id}/reverse").status_code == 200
-    assert client.post(f"/api/v1/transactions/sale:{s.id}/reverse").status_code == 409
+    assert client.post(f"/api/v1/transactions/sale:{s.id}/reverse").status_code == 404   # already reversed = gone
     assert client.patch("/api/v1/transactions/sale:1", json={"amount": 1}).status_code == 400
 
 def test_no_secret_in_any_response(client, mock_providers):

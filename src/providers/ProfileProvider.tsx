@@ -13,6 +13,7 @@ interface ProfileContextValue {
   profile: BusinessProfile;
   setBusinessName: (name: string) => void;
   completeOnboarding: () => void;
+  resetProfile: () => void;
 }
 
 const DEFAULT_PROFILE: BusinessProfile = { businessName: '', languageSet: false, onboarded: false };
@@ -51,8 +52,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setProfile((p) => ({ ...p, onboarded: true }));
   }, []);
 
+  const resetProfile = useCallback(() => setProfile(DEFAULT_PROFILE), []);
+
   return (
-    <ProfileContext.Provider value={{ profile, setBusinessName, completeOnboarding }}>
+    <ProfileContext.Provider value={{ profile, setBusinessName, completeOnboarding, resetProfile }}>
       {children}
     </ProfileContext.Provider>
   );

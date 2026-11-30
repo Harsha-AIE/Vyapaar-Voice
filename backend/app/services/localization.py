@@ -90,3 +90,58 @@ def msg(key: str, lang: str, **kw) -> str:
 
 T["customer_unknown"] = {"en": "I do not have a customer with that name.", "hi": "इस नाम का कोई ग्राहक नहीं है।", "te": "ఆ పేరుతో కస్టమర్ లేరు.",
                          "ta": "அந்த பெயரில் வாடிக்கையாளர் இல்லை.", "kn": "ಆ ಹೆಸರಿನ ಗ್ರಾಹಕರು ಇಲ್ಲ."}
+
+def _add(key, en, hi, te, ta, kn): T[key] = {"en": en, "hi": hi, "te": te, "ta": ta, "kn": kn}
+
+_add("stock_purchase_preview", "Add {qty} of {product} to stock and record {cost} paid. Shall I save it?",
+     "{product} का {qty} स्टॉक में जोड़ूँ और {cost} खर्च दर्ज करूँ? सेव कर दूँ?", "{product} {qty} స్టాక్‌లో చేర్చి {cost} ఖర్చు నమోదు చేయమంటారా?",
+     "{product} {qty} இருப்பில் சேர்த்து {cost} செலவை பதிவு செய்யலாமா?", "{product} {qty} ಸ್ಟಾಕ್‌ಗೆ ಸೇರಿಸಿ {cost} ಖರ್ಚು ದಾಖಲಿಸಲೇ?")
+_add("stock_purchase_preview_new", "{product} is new. Add it with {qty} in stock and record {cost} paid. Shall I save it?",
+     "{product} नया सामान है। {qty} स्टॉक के साथ जोड़ूँ और {cost} खर्च दर्ज करूँ?", "{product} కొత్తది. {qty} స్టాక్‌తో చేర్చి {cost} ఖర్చు నమోదు చేయమంటారా?",
+     "{product} புதியது. {qty} இருப்புடன் சேர்த்து {cost} செலவை பதிவு செய்யலாமா?", "{product} ಹೊಸದು. {qty} ಸ್ಟಾಕ್‌ನೊಂದಿಗೆ ಸೇರಿಸಿ {cost} ಖರ್ಚು ದಾಖಲಿಸಲೇ?")
+_add("ask_stock_qty", "How much did you buy? For example, 20 kilos.", "कितना खरीदा? जैसे 20 किलो।", "ఎంత కొన్నారు? ఉదాహరణకు 20 కిలోలు.", "எவ்வளவு வாங்கினீர்கள்? உதாரணமாக 20 கிலோ.", "ಎಷ್ಟು ಖರೀದಿಸಿದಿರಿ? ಉದಾಹರಣೆಗೆ 20 ಕಿಲೋ.")
+_add("ask_stock_cost", "How much did you pay for it?", "इसके लिए कितना चुकाया?", "దీనికి ఎంత చెల్లించారు?", "இதற்கு எவ்வளவு செலுத்தினீர்கள்?", "ಇದಕ್ಕೆ ಎಷ್ಟು ಪಾವತಿಸಿದಿರಿ?")
+_add("ask_product", "Which product?", "कौन सा सामान?", "ఏ వస్తువు?", "எந்த பொருள்?", "ಯಾವ ವಸ್ತು?")
+_add("ask_unit", "Which unit: kilo, litre, piece or packet?", "कौन सी इकाई: किलो, लीटर, पीस या पैकेट?", "ఏ యూనిట్: కిలో, లీటరు, ముక్క లేదా ప్యాకెట్?", "எந்த அலகு: கிலோ, லிட்டர், துண்டு அல்லது பாக்கெட்?", "ಯಾವ ಘಟಕ: ಕಿಲೋ, ಲೀಟರ್, ತುಂಡು ಅಥವಾ ಪ್ಯಾಕೆಟ್?")
+_add("stock_saved", "Stock updated. You now have {level} of {product}.", "स्टॉक अपडेट हुआ। अब {product} का {level} है।", "స్టాక్ నవీకరించబడింది. ఇప్పుడు {product} {level} ఉంది.", "இருப்பு புதுப்பிக்கப்பட்டது. இப்போது {product} {level} உள்ளது.", "ಸ್ಟಾಕ್ ನವೀಕರಿಸಲಾಗಿದೆ. ಈಗ {product} {level} ಇದೆ.")
+_add("product_add_preview", "Start tracking {product} in {unit}. Shall I save it?", "{product} को {unit} में ट्रैक करना शुरू करूँ? सेव कर दूँ?", "{product} ను {unit} లో ట్రాక్ చేయడం మొదలుపెట్టమంటారా?", "{product} ஐ {unit} இல் கண்காணிக்கத் தொடங்கலாமா?", "{product} ಅನ್ನು {unit} ನಲ್ಲಿ ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಪ್ರಾರಂಭಿಸಲೇ?")
+_add("product_add_opening_preview", "Start tracking {product} in {unit} with {qty} in stock. Shall I save it?", "{product} को {unit} में {qty} स्टॉक के साथ जोड़ूँ? सेव कर दूँ?", "{product} ను {unit} లో {qty} స్టాక్‌తో చేర్చమంటారా?", "{product} ஐ {unit} இல் {qty} இருப்புடன் சேர்க்கலாமா?", "{product} ಅನ್ನು {unit} ನಲ್ಲಿ {qty} ಸ್ಟಾಕ್‌ನೊಂದಿಗೆ ಸೇರಿಸಲೇ?")
+_add("product_saved", "Product {product} added.", "{product} जोड़ दिया गया।", "{product} చేర్చబడింది.", "{product} சேர்க்கப்பட்டது.", "{product} ಸೇರಿಸಲಾಗಿದೆ.")
+_add("stock_level", "You have {qty} of {product}.", "आपके पास {product} का {qty} है।", "మీ వద్ద {product} {qty} ఉంది.", "உங்களிடம் {product} {qty} உள்ளது.", "ನಿಮ್ಮ ಬಳಿ {product} {qty} ಇದೆ.")
+_add("stock_untracked", "I do not track {product} yet.", "मैं {product} को अभी ट्रैक नहीं करता।", "నేను {product} ను ఇంకా ట్రాక్ చేయడం లేదు.", "{product} ஐ இன்னும் கண்காணிக்கவில்லை.", "{product} ಅನ್ನು ಇನ್ನೂ ಟ್ರ್ಯಾಕ್ ಮಾಡುತ್ತಿಲ್ಲ.")
+_add("stock_list", "Your stock: {list}.", "आपका स्टॉक: {list}।", "మీ స్టాక్: {list}.", "உங்கள் இருப்பு: {list}.", "ನಿಮ್ಮ ಸ್ಟಾಕ್: {list}.")
+_add("no_products", "You have not added any products yet.", "आपने अभी कोई सामान नहीं जोड़ा है।", "మీరు ఇంకా వస్తువులు చేర్చలేదు.", "நீங்கள் இன்னும் பொருட்களை சேர்க்கவில்லை.", "ನೀವು ಇನ್ನೂ ವಸ್ತುಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.")
+_add("low_stock_none", "Nothing is running low.", "कुछ भी कम नहीं है।", "ఏదీ తక్కువగా లేదు.", "எதுவும் குறைவாக இல்லை.", "ಯಾವುದೂ ಕಡಿಮೆಯಾಗಿಲ್ಲ.")
+_add("low_stock_list", "Running low: {list}.", "कम हो रहा है: {list}।", "తక్కువగా ఉన్నవి: {list}.", "குறைவாக உள்ளவை: {list}.", "ಕಡಿಮೆ ಇರುವವು: {list}.")
+_add("insufficient_stock", "You only have {have} of {product}. Please update your stock first.", "{product} का सिर्फ़ {have} है। पहले स्टॉक अपडेट करें।", "{product} {have} మాత్రమే ఉంది. ముందు స్టాక్ నవీకరించండి.", "{product} {have} மட்டுமே உள்ளது. முதலில் இருப்பை புதுப்பிக்கவும்.", "{product} {have} ಮಾತ್ರ ಇದೆ. ಮೊದಲು ಸ್ಟಾಕ್ ನವೀಕರಿಸಿ.")
+_add("unit_mismatch", "{product} is tracked in {unit}. Please use that unit.", "{product} {unit} में ट्रैक होता है। वही इकाई बोलें।", "{product} {unit} లో ట్రాక్ అవుతుంది. అదే యూనిట్ చెప్పండి.", "{product} {unit} இல் கண்காணிக்கப்படுகிறது. அதே அலகைச் சொல்லுங்கள்.", "{product} {unit} ನಲ್ಲಿ ಟ್ರ್ಯಾಕ್ ಆಗುತ್ತದೆ. ಅದೇ ಘಟಕ ಹೇಳಿ.")
+_add("stock_negative", "That would make {product} stock negative. You have {have}.", "इससे {product} का स्टॉक शून्य से नीचे जाएगा। आपके पास {have} है।", "దీనివల్ల {product} స్టాక్ ప్రతికూలమవుతుంది. మీ వద్ద {have} ఉంది.", "இதனால் {product} இருப்பு எதிர்மறையாகும். உங்களிடம் {have} உள்ளது.", "ಇದರಿಂದ {product} ಸ್ಟಾಕ್ ಋಣಾತ್ಮಕವಾಗುತ್ತದೆ. ನಿಮ್ಮ ಬಳಿ {have} ಇದೆ.")
+_add("didnt_catch_qty", "I did not catch the quantity. Say for example 20 kilos.", "मात्रा समझ नहीं आई। जैसे 20 किलो बोलें।", "పరిమాణం అర్థం కాలేదు. ఉదాహరణకు 20 కిలోలు అనండి.", "அளவு புரியவில்லை. உதாரணமாக 20 கிலோ என்று சொல்லுங்கள்.", "ಪ್ರಮಾಣ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಉದಾಹರಣೆಗೆ 20 ಕಿಲೋ ಹೇಳಿ.")
+_add("reminder_prepared", "A reminder for {who} about {amount} is ready. Open the customer to review and share it.", "{who} के {amount} का रिमाइंडर तैयार है। ग्राहक खोलकर देखें और भेजें।", "{who} కు {amount} రిమైండర్ సిద్ధంగా ఉంది. కస్టమర్‌ను తెరిచి చూసి పంపండి.", "{who} க்கு {amount} நினைவூட்டல் தயார். வாடிக்கையாளரைத் திறந்து பார்த்து பகிருங்கள்.", "{who} ಅವರ {amount} ನೆನಪೋಲೆ ಸಿದ್ಧ. ಗ್ರಾಹಕರನ್ನು ತೆರೆದು ನೋಡಿ ಹಂಚಿಕೊಳ್ಳಿ.")
+_add("reminder_text", "Namaste {who}, a gentle reminder from {biz}: {amount} is pending. Please pay when convenient. Thank you.",
+     "नमस्ते {who}, {biz} की ओर से विनम्र याद दिलाना: {amount} बाकी हैं। कृपया सुविधानुसार चुका दें। धन्यवाद।",
+     "నమస్తే {who}, {biz} నుండి మర్యాదపూర్వక గుర్తింపు: {amount} బాకీ ఉంది. వీలైనప్పుడు చెల్లించండి. ధన్యవాదాలు.",
+     "வணக்கம் {who}, {biz} இலிருந்து நினைவூட்டல்: {amount} பாக்கி உள்ளது. வசதிப்படும்போது செலுத்தவும். நன்றி.",
+     "ನಮಸ್ಕಾರ {who}, {biz} ಕಡೆಯಿಂದ ನೆನಪೋಲೆ: {amount} ಬಾಕಿ ಇದೆ. ಅನುಕೂಲವಾದಾಗ ಪಾವತಿಸಿ. ಧನ್ಯವಾದಗಳು.")
+_add("onb_ask_language", "Which language do you prefer? Say English, Hindi, Telugu, Tamil or Kannada.", "आप कौन सी भाषा चाहते हैं? अंग्रेज़ी, हिंदी, तेलुगु, तमिल या कन्नड़ बोलें।", "మీకు ఏ భాష కావాలి? ఇంగ్లీష్, హిందీ, తెలుగు, తమిళం లేదా కన్నడ చెప్పండి.", "எந்த மொழி வேண்டும்? ஆங்கிலம், இந்தி, தெலுங்கு, தமிழ் அல்லது கன்னடம் என்று சொல்லுங்கள்.", "ಯಾವ ಭಾಷೆ ಬೇಕು? ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ, ತೆಲುಗು, ತಮಿಳು ಅಥವಾ ಕನ್ನಡ ಹೇಳಿ.")
+_add("onb_lang_retry", "I did not catch the language. Please tap one.", "भाषा समझ नहीं आई। कृपया एक चुनें।", "భాష అర్థం కాలేదు. దయచేసి ఒకటి ఎంచుకోండి.", "மொழி புரியவில்லை. ஒன்றைத் தேர்ந்தெடுக்கவும்.", "ಭಾಷೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಒಂದನ್ನು ಆರಿಸಿ.")
+_add("onb_ask_name", "What is the name of your shop?", "आपकी दुकान का नाम क्या है?", "మీ దుకాణం పేరు ఏమిటి?", "உங்கள் கடையின் பெயர் என்ன?", "ನಿಮ್ಮ ಅಂಗಡಿಯ ಹೆಸರು ಏನು?")
+_add("onb_name_heard", "Your shop name is {name}. Is that right?", "आपकी दुकान का नाम {name} है। क्या यह सही है?", "మీ దుకాణం పేరు {name}. అది సరైనదేనా?", "உங்கள் கடையின் பெயர் {name}. சரியா?", "ನಿಮ್ಮ ಅಂಗಡಿಯ ಹೆಸರು {name}. ಸರಿಯೇ?")
+_add("onb_name_retry", "I could not hear a name. Please say it again.", "नाम सुनाई नहीं दिया। कृपया फिर बोलें।", "పేరు వినిపించలేదు. మళ్లీ చెప్పండి.", "பெயர் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.", "ಹೆಸರು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.")
+_add("onb_welcome", "Welcome to VyaparVoice, {name}!", "व्यापारवॉइस में स्वागत है, {name}!", "వ్యాపారవాయిస్‌కు స్వాగతం, {name}!", "வியாபாரவாய்ஸ் க்கு வரவேற்பு, {name}!", "ವ್ಯಾಪಾರವಾಯ್ಸ್‌ಗೆ ಸ್ವಾಗತ, {name}!")
+_add('price_quote','{qty} {product} costs {price} ({rate} per {unit}).','{qty} {product} की कीमत {price} है ({rate} प्रति {unit})।','{qty} {product} ధర {price} ({unit} కు {rate}).','{qty} {product} விலை {price} ({unit} க்கு {rate}).','{qty} {product} ಬೆಲೆ {price} ({unit} ಗೆ {rate}).')
+_add('price_missing','Set a selling price for {product} or tell me its bill amount.','{product} की बिक्री कीमत बताएं।','{product} అమ్మకం ధర చెప్పండి.','{product} விற்பனை விலையைச் சொல்லுங்கள்.','{product} ಮಾರಾಟ ಬೆಲೆ ತಿಳಿಸಿ.')
+_add('price_preview','Set {product} selling price to {price} per {unit}?','{product} की बिक्री कीमत {price} प्रति {unit} रखूँ?','{product} అమ్మకం ధర {unit} కు {price} గా పెట్టనా?','{product} விற்பனை விலை {unit} க்கு {price} ஆக அமைக்கலாமா?','{product} ಮಾರಾಟ ಬೆಲೆ {unit} ಗೆ {price} ಎಂದು ಹೊಂದಿಸಲೇ?')
+_add('price_saved','Saved {product}: {price} per {unit}.','सेव किया: {product}, {price} प्रति {unit}।','సేవ్ అయింది: {product}, {unit} కు {price}.','சேமிக்கப்பட்டது: {product}, {unit} க்கு {price}.','ಉಳಿಸಲಾಗಿದೆ: {product}, {unit} ಗೆ {price}.')
+_add('batch_preview','Stock purchase: {lines}. Total {total}. Shall I save?','स्टॉक खरीद: {lines}। कुल {total}। सेव करूँ?','స్టాక్ కొనుగోలు: {lines}. మొత్తం {total}. సేవ్ చేయనా?','சரக்கு கொள்முதல்: {lines}. மொத்தம் {total}. சேமிக்கலாமா?','ದಾಸ್ತಾನು ಖರೀದಿ: {lines}. ಒಟ್ಟು {total}. ಉಳಿಸಲೇ?')
+_add('batch_saved','Saved {n} stock entries. Total expense {total}.','{n} स्टॉक एंट्री सेव हुईं। कुल खर्च {total}।','{n} స్టాక్ ఎంట్రీలు సేవ్ అయ్యాయి. మొత్తం ఖర్చు {total}.','{n} சரக்கு பதிவுகள் சேமிக்கப்பட்டன. மொத்த செலவு {total}.','{n} ದಾಸ್ತಾನು ದಾಖಲೆಗಳು ಉಳಿದಿವೆ. ಒಟ್ಟು ವೆಚ್ಚ {total}.')
+_add('batch_unclear','Please repeat every stock item with quantity and price per unit or line total. Nothing was saved.','हर सामान की मात्रा और कीमत फिर बताएं। कुछ सेव नहीं हुआ।','ప్రతి వస్తువు పరిమాణం, ధర మళ్లీ చెప్పండి. ఏదీ సేవ్ కాలేదు.','ஒவ்வொரு பொருளின் அளவு, விலை மீண்டும் சொல்லுங்கள். எதுவும் சேமிக்கப்படவில்லை.','ಪ್ರತಿ ವಸ್ತುವಿನ ಪ್ರಮಾಣ ಮತ್ತು ಬೆಲೆ ಮತ್ತೆ ಹೇಳಿ. ಏನೂ ಉಳಿಸಿಲ್ಲ.')
+_add('bill_quote','{lines}. Total {total}. No sale recorded.','{lines}। कुल {total}। बिक्री दर्ज नहीं हुई।','{lines}. మొత్తం {total}. అమ్మకం నమోదు కాలేదు.','{lines}. மொத்தம் {total}. விற்பனை பதிவு செய்யவில்லை.','{lines}. ಒಟ್ಟು {total}. ಮಾರಾಟ ದಾಖಲಿಸಿಲ್ಲ.')
+_add('bill_mismatch','The item total is {total}. The stated total differs. Please repeat the bill or corrected prices.','सामान का कुल {total} है। सही बिल फिर बताएं।','వస్తువుల మొత్తం {total}. సరైన బిల్లు మళ్లీ చెప్పండి.','பொருட்களின் மொத்தம் {total}. சரியான பில்லை மீண்டும் சொல்லுங்கள்.','ವಸ್ತುಗಳ ಒಟ್ಟು {total}. ಸರಿಯಾದ ಬಿಲ್ ಮತ್ತೆ ಹೇಳಿ.')
+_add('no_records_query','No records found.','कोई रिकॉर्ड नहीं मिला।','రికార్డులు లేవు.','பதிவுகள் இல்லை.','ದಾಖಲೆಗಳು ಇಲ್ಲ.')
+
+_add("stt_key_missing", "Sarvam API key not set. Type a command instead.", "Sarvam API कुंजी नहीं है। कमांड टाइप करें।", "Sarvam API కీ లేదు. కమాండ్ టైప్ చేయండి.", "Sarvam API விசை அமைக்கப்படவில்லை. கட்டளையை தட்டச்சு செய்யுங்கள்.", "Sarvam API ಕೀ ಹೊಂದಿಸಿಲ್ಲ. ಆದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.")
+
+_add("stock_missing_sale", "{product} is not in inventory. Add or restock it before selling. Nothing saved.", "{product} स्टॉक में नहीं है। बिक्री से पहले स्टॉक जोड़ें।", "{product} స్టాక్ లో లేదు. అమ్మే ముందు స్టాక్ జోడించండి.", "{product} இருப்பில் இல்லை. விற்பனைக்கு முன் சரக்கு சேர்க்கவும்.", "{product} ದಾಸ್ತಾನಿನಲ್ಲಿ ಇಲ್ಲ. ಮಾರಾಟದ ಮೊದಲು ಸೇರಿಸಿ.")
+
+_add("cash_sale_preview", "{who} purchased {desc}, total {total}, paid in full. Shall I save?", "{who} ने {desc} खरीदा, कुल {total}, पूरा भुगतान हुआ। सेव करूँ?", "{who} {desc} తీసుకున్నారు, మొత్తం {total}, పూర్తిగా చెల్లించారు. సేవ్ చేయనా?", "{who} {desc} வாங்கினார், மொத்தம் {total}, முழுமையாக செலுத்தினார். சேமிக்கலாமா?", "{who} {desc} ಖರೀದಿಸಿದರು, ಒಟ್ಟು {total}, ಪೂರ್ಣ ಪಾವತಿ. ಉಳಿಸಲೇ?")

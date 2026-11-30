@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ApiClient, VoiceControl } from '@/services/api';
-import type { LanguageCode, VoiceTurnState } from '@/types';
+import type { LanguageCode, VoiceResponse, VoiceSessionState, VoiceTurnState } from '@/types';
 import { useMicRecorder } from './useMicRecorder';
 import { nextRequestId, useVoicePartner } from './useVoicePartner';
 
@@ -22,8 +22,12 @@ export interface VoiceSessionController {
   startListening: () => Promise<void>;
   stopAndSubmit: (textHint?: string) => Promise<void>;
   submitControl: (control: VoiceControl) => Promise<void>;
+  submitText: (text: string) => Promise<void>;
   restart: () => Promise<void>;
   slowProcessing: boolean;
+  acceptResponse: (r: VoiceResponse) => void;
+  restore: (sessionId: string, s: VoiceSessionState) => void;
+  getSessionId: () => string | null;
 }
 
 /**
@@ -139,7 +143,11 @@ export function useVoiceSession(api: ApiClient, language: LanguageCode): VoiceSe
     startListening,
     stopAndSubmit,
     submitControl,
+    submitText: async (text) => { armSlowTimer(); try { await partner.submitTurn({ audio: null, requestId: nextRequestId(), textHint: text }); } finally { clearSlowTimer(); setSlowProcessing(false); } },
     restart,
     slowProcessing,
+    acceptResponse: partner.acceptResponse,
+    restore: partner.restore,
+    getSessionId: partner.getSessionId,
   };
 }

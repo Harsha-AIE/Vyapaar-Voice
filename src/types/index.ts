@@ -12,6 +12,7 @@ export interface Transaction {
   customerName?: string;
   note?: string;
   paymentStatus?: PaymentStatus;
+  items?: { name: string; quantity: number; unit: string; lineTotal: number | null }[];
   createdAt: string;
 }
 
@@ -21,6 +22,7 @@ export interface CustomerSummary {
   totalPurchases: number;
   visitCount: number;
   outstandingBalance: number;
+  phone?: string | null;
   lastVisit: string;
   isReturning: boolean;
 }
@@ -50,6 +52,7 @@ export interface DashboardData {
   todayMoneyReceived: number;
   todayExpenses: number;
   recordedCashSurplus: number;
+  lowStock?: LowStockItem[];
   outstandingCredit: number;
   returningCustomers: number;
   transactions: Transaction[];
@@ -84,6 +87,8 @@ export type VoiceTurnState =
   | 'error';
 
 export type VoiceIntent =
+  | 'inventory'
+  | 'reminder'
   | 'record_sale'
   | 'add_expense'
   | 'record_payment'
@@ -135,4 +140,22 @@ export interface SystemStatus {
   speechRecognitionReady: boolean;
   speechSynthesisReady: boolean;
   previewMode: boolean;
+}
+
+export interface LowStockItem { id: number; name: string; unit: string; level: number; threshold: number }
+export interface AuthSession { token: string; expiresIn: number; business: { id: number; name: string; language: LanguageCode } }
+export type ProductUnit = 'kg' | 'l' | 'piece' | 'packet';
+export interface Product { id: number; name: string; unit: ProductUnit; level: number; lowStockThreshold: number | null; isLow: boolean; sellingPrice: number | null; purchasePrice: number | null }
+export interface StockMovement { id: number; kind: string; quantity: number; totalCost: number | null; note: string | null; voided: boolean; created_at: string }
+export interface Reminder {
+  id: number; customerId: string; amountDue: number; language: string; text: string;
+  status: 'prepared' | 'share_initiated'; channel: string | null; createdAt: string; statusNote: string;
+}
+export interface VoiceSessionState {
+  session_id: string; state: VoiceTurnState; language: string; assistant_text: string | null;
+  requires_confirmation: boolean; transaction_preview: TransactionPreview | null; expired: boolean;
+}
+export interface OnboardingPrompt { assistant_text: string; audio_url: string | null; tts_error: string | null }
+export interface OnboardingListen {
+  error: string | null; transcript: string | null; language?: LanguageCode | null; business_name?: string | null; assistant_text: string;
 }

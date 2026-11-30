@@ -1,5 +1,45 @@
-# Update manifest
-**Add:** backend/app/{config.py,services/*,schemas/*,prompts/*}, backend/scripts/*, backend/tests/{conftest.py,test_conversation.py,test_providers.py,test_voice_endpoint.py}, backend/.env.example, API_CONTRACT.md, ARCHITECTURE.md, TESTING.md, DEPLOYMENT.md, FILE_MANIFEST.md, .agent/*
-**Replace:** backend/app/{main.py,db.py,finance.py,parser.py,conversation.py}, backend/tests/test_core.py, backend/requirements.txt, README.md, IMPLEMENTATION_STATUS.md, .env.example, .gitignore, src/{components/voice/VoiceAssistant.tsx, hooks/useVoicePartner.ts, i18n/{languages.ts,strings.ts}, pages/{Dashboard,Transactions,Settings}.tsx, services/{api.ts,httpClient.ts}, types/index.ts}
-**Remove:** backend/sarvam_first_call.py (superseded by backend/scripts/test_tts.py)
-**Preserve:** your .env files, backend/.venv, node_modules, the SQLite database, all other src files.
+# Pricing and Docker update — changed files only
+
+Copy all files below over the matching paths in the existing project; do not delete any other files. No source files need removal. Preserve .env, .venv, node_modules and SQLite database.
+
+- `.dockerignore`
+- `.env.example`
+- `.gitignore`
+- `API_CONTRACT.md`
+- `DEPLOYMENT.md`
+- `Dockerfile`
+- `FILE_MANIFEST.md`
+- `IMPLEMENTATION_STATUS.md`
+- `README.md`
+- `TESTING.md`
+- `backend/.dockerignore`
+- `backend/.env.example`
+- `backend/Dockerfile`
+- `backend/app/business_queries.py`
+- `backend/app/conversation.py`
+- `backend/app/db.py`
+- `backend/app/inventory.py`
+- `backend/app/parser.py`
+- `backend/app/prompts/intent_extraction.py`
+- `backend/app/routers/data.py`
+- `backend/app/routers/inventory.py`
+- `backend/app/routers/voice.py`
+- `backend/app/schemas/intent.py`
+- `backend/app/security.py`
+- `backend/app/services/groq_client.py`
+- `backend/app/services/intent_engine.py`
+- `backend/app/services/localization.py`
+- `backend/app/units.py`
+- `backend/pytest.ini`
+- `backend/tests/test_inventory.py`
+- `backend/tests/test_pricing_update.py`
+- `docker-compose.yml`
+- `nginx.conf`
+- `src/components/voice/VoiceAssistant.tsx`
+- `src/hooks/useVoicePartner.ts`
+- `src/hooks/useVoiceSession.ts`
+- `src/pages/Inventory.tsx`
+- `src/pages/Transactions.tsx`
+- `src/services/api.ts`
+- `src/services/httpClient.ts`
+- `src/types/index.ts`

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { BarChart3, Home, Receipt, Settings as Cog, Users } from 'lucide-react';
+import { BarChart3, Home, Package, Receipt, Settings as Cog, Users } from 'lucide-react';
 import { useApi } from '@/providers/ApiProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { VoiceAssistant } from '@/components/voice/VoiceAssistant';
@@ -13,6 +13,7 @@ const NAV = [
   { to: '/', icon: Home, key: 'today', end: true },
   { to: '/transactions', icon: Receipt, key: 'transactions' },
   { to: '/customers', icon: Users, key: 'customers' },
+  { to: '/inventory', icon: Package, key: 'inventory' },
   { to: '/reports', icon: BarChart3, key: 'insights' },
   { to: '/settings', icon: Cog, key: 'settings' },
 ];
@@ -38,7 +39,7 @@ export function Layout() {
           <ul className="mx-auto flex max-w-2xl justify-around">
             {NAV.map(({ to, icon: Icon, key, end }) => (
               <li key={to}>
-                <NavLink to={to} end={end} className={({ isActive }) => `flex min-h-[56px] min-w-[64px] flex-col items-center justify-center gap-1 px-2 text-xs ${isActive ? 'font-bold text-primary underline' : 'text-muted-foreground'}`}>
+                <NavLink to={to} end={end} className={({ isActive }) => `flex min-h-[56px] min-w-[52px] flex-col items-center justify-center gap-1 px-2 text-xs ${isActive ? 'font-bold text-primary underline' : 'text-muted-foreground'}`}>
                   <Icon className="h-6 w-6" aria-hidden /><span>{t(key)}</span>
                 </NavLink>
               </li>

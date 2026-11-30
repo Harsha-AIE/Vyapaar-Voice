@@ -1,4 +1,5 @@
 import base64, json, os, tempfile
+os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
 import httpx, pytest
 from fastapi.testclient import TestClient
@@ -6,6 +7,7 @@ from app import db as appdb
 from app.main import app
 from app.services import audio_store, http as svc_http
 from app.services.errors import HEALTH
+from app import ratelimit
 
 PROVIDER_VARS = ["SARVAM_API_KEY", "GROQ_API_KEY", "GROQ_MODEL", "SARVAM_TTS_SPEAKER", "SARVAM_TTS_SPEAKER_HI"]
 
@@ -16,11 +18,26 @@ def fresh(monkeypatch):
     appdb.init_db()
     for v in PROVIDER_VARS: monkeypatch.delenv(v, raising=False)
     HEALTH.clear(); audio_store._items.clear(); svc_http.TRANSPORT = None
+    for lim in (ratelimit.login_failures, ratelimit.register_hits, ratelimit.onboarding_hits): lim.reset()
     yield
     svc_http.TRANSPORT = None
 
+def register(c: TestClient, phone="9876543210", pin="482915", name="Test Store", language="en"):
+    r = c.post("/api/v1/auth/register", json={"phone": phone, "pin": pin, "business_name": name, "language": language}); assert r.status_code == 201, r.text
+    return r.json()
+
 @pytest.fixture
-def client(): return TestClient(app)
+def anon(): return TestClient(app)
+
+@pytest.fixture
+def client():
+    """Authenticated client. The first registered user adopts business 1, so tests can use finance functions with biz=1."""
+    c = TestClient(app); c.headers["Authorization"] = "Bearer " + register(c)["token"]; return c
+
+@pytest.fixture
+def client_b():
+    """A second, separate business."""
+    c = TestClient(app); c.headers["Authorization"] = "Bearer " + register(c, "9123456780", "739204", "Other Store")["token"]; return c
 
 @pytest.fixture
 def db():

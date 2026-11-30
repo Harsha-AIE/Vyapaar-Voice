@@ -4,16 +4,10 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from .db import AuditLog, Customer, Expense, Payment, PaymentAllocation, Sale
-
-IST = ZoneInfo("Asia/Kolkata")
-
-class FinanceError(ValueError): pass
-class Overpayment(FinanceError):
-    def __init__(self, owed): super().__init__("overpayment"); self.owed = owed
-
-def today() -> date: return datetime.now(IST).date()
-def normalize(name: str) -> str: return " ".join(name.casefold().split())
+from . import inventory
+from .db import Customer, Expense, Payment, PaymentAllocation, Sale
+from .errors import FinanceError, Overpayment, StockError  # noqa: F401  (re-exported)
+from .util import IST, audit as _audit_fn, normalize, today  # noqa: F401
 
 def _pos(v: int, label: str):
     if not isinstance(v, int) or isinstance(v, bool) or v <= 0: raise FinanceError(f"{label} must be a positive integer paise amount")
@@ -40,12 +34,12 @@ def outstanding(db: Session, customer_id: int) -> int:
                      .where(Sale.customer_id == customer_id, Sale.voided_at.is_(None), Payment.voided_at.is_(None)))
     return total - paid
 
-def _audit(db, kind, tid, action, new, old=None):
-    db.add(AuditLog(transaction_type=kind, transaction_id=tid, action=action, previous_values=old, updated_values=new))
+_audit = _audit_fn
 
 def record_sale(db: Session, biz: int, key: str, total: int, received: int = 0,
-                customer_name: str | None = None, description: str | None = None, on: date | None = None) -> Sale:
-    """Atomic: sale + optional payment + allocation. Idempotent on key."""
+                customer_name: str | None = None, description: str | None = None, on: date | None = None,
+                items: list[dict] | None = None) -> Sale:
+    """Atomic: sale + optional payment + allocation (+ stock deduction for tracked items). Idempotent on key."""
     existing = db.scalar(select(Sale).where(Sale.business_id == biz, Sale.idempotency_key == key))
     if existing: return existing
     _pos(total, "total")
@@ -61,6 +55,7 @@ def record_sale(db: Session, biz: int, key: str, total: int, received: int = 0,
             p = Payment(business_id=biz, customer_id=cust.id if cust else None, amount_paise=received, payment_date=d, idempotency_key=key + ":p")
             db.add(p); db.flush()
             db.add(PaymentAllocation(payment_id=p.id, sale_id=sale.id, allocated_amount_paise=received))
+        if items: inventory.apply_sale_items(db, biz, sale.id, key, items)
         _audit(db, "sale", sale.id, "create", {"total": total, "received": received})
         db.commit(); return sale
     except Exception:
@@ -102,6 +97,7 @@ def edit_expense(db: Session, biz: int, expense_id: int, new_amount: int) -> Exp
     e = db.get(Expense, expense_id)
     if not e or e.business_id != biz or e.voided_at: raise FinanceError("expense not found")
     old = e.amount_paise; e.amount_paise = new_amount
+    inventory.sync_expense_cost(db, e.id, new_amount)
     _audit(db, "expense", e.id, "edit", {"amount": new_amount}, {"amount": old}); db.commit(); return e
 
 def _now(): return datetime.now(timezone.utc)
@@ -112,6 +108,7 @@ def void_transaction(db: Session, biz: int, kind: str, tid: int) -> None:
         if kind == "expense":
             e = db.get(Expense, tid)
             if not e or e.business_id != biz or e.voided_at: raise FinanceError("expense not found")
+            inventory.void_for_expense(db, tid)
             e.voided_at = _now(); _audit(db, "expense", tid, "reverse", None, {"amount": e.amount_paise})
         elif kind == "payment":
             p = db.get(Payment, tid)
@@ -124,7 +121,7 @@ def void_transaction(db: Session, biz: int, kind: str, tid: int) -> None:
             later = db.scalar(select(func.count()).select_from(PaymentAllocation).join(Payment, Payment.id == PaymentAllocation.payment_id)
                               .where(PaymentAllocation.sale_id == tid, Payment.voided_at.is_(None), ~Payment.idempotency_key.like("%:p")))
             if later: raise FinanceError("this sale has later customer payments; reverse those first")
-            s.voided_at = _now()
+            s.voided_at = _now(); inventory.void_for_sale(db, tid)
             for p in db.scalars(select(Payment).where(Payment.idempotency_key == s.idempotency_key + ":p", Payment.voided_at.is_(None))):
                 p.voided_at = _now()
             _audit(db, "sale", tid, "reverse", None, {"total": s.total_amount_paise})

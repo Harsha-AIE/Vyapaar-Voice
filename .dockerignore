@@ -1,0 +1,10 @@
+.git
+.agent
+node_modules
+dist
+backend
+.env
+.env.*
+*.zip
+*.db*
+*.tsbuildinfo

@@ -5,6 +5,7 @@ Usage:  python scripts/test_voice_pipeline.py --audio sale.webm [--language en] 
 --text uses the development text_hint path (no STT call). --confirm then confirms and prints the dashboard."""
 import argparse, mimetypes, os, pathlib, tempfile, uuid
 import _common  # noqa: F401  (adds backend/ to sys.path, loads .env)
+os.environ.setdefault("SECRET_KEY", "pipeline-test-only")
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/pipeline_test.db"   # must be set before importing app
 from fastapi.testclient import TestClient
 from app.main import app
@@ -13,6 +14,8 @@ ap = argparse.ArgumentParser(); ap.add_argument("--audio"); ap.add_argument("--t
 a = ap.parse_args()
 if bool(a.audio) == bool(a.text): raise SystemExit("give exactly one of --audio or --text")
 with TestClient(app) as c:
+    reg = c.post('/api/v1/auth/register', json={'phone': '9000000000', 'pin': '482915', 'business_name': 'Pipeline Test', 'language': a.language}).json()
+    c.headers['Authorization'] = 'Bearer ' + reg['token']   # throwaway account in the throwaway DB
     sid = c.post("/api/v1/voice/sessions", params={"language": a.language}).json()["session_id"]
     def show(tag, r):
         print(f"--- {tag}\n  transcript   : {r['transcript']}\n  understanding: {r['understanding']} {r.get('understanding_note') or ''}\n  state/intent : {r['state']} / {r['intent']}\n  assistant    : {r['assistant_text']}\n  speech       : {r['speech_source']} {r['tts_error'] or ''}\n  error        : {r['error']}")

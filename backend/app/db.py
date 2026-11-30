@@ -101,6 +101,58 @@ class AuditLog(Base):
     updated_values: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
+    phone: Mapped[str] = mapped_column(String(15), unique=True)
+    secret_hash: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+class Product(Base):
+    __tablename__ = "products"
+    __table_args__ = (UniqueConstraint("business_id", "normalized_name"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    normalized_name: Mapped[str] = mapped_column(String(60))
+    unit: Mapped[str] = mapped_column(String(10))                       # base unit: kg | l | piece | packet
+    low_stock_milli: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    selling_price_paise: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+class StockMovement(Base):
+    """Signed quantity in thousandths of the product's base unit. Current stock = sum of non-voided movements."""
+    __tablename__ = "stock_movements"
+    __table_args__ = (UniqueConstraint("business_id", "idempotency_key"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(12))                       # opening | purchase | adjustment | sale
+    quantity_milli: Mapped[int] = mapped_column(Integer)
+    total_cost_paise: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    sale_line_paise: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    expense_id: Mapped[int | None] = mapped_column(ForeignKey("expenses.id"), nullable=True, index=True)
+    sale_id: Mapped[int | None] = mapped_column(ForeignKey("sales.id"), nullable=True, index=True)
+    note: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    idempotency_key: Mapped[str] = mapped_column(String(100))
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+class PaymentReminder(Base):
+    """status: prepared | share_initiated. Never 'sent'/'delivered': delivery is not observable without a messaging API."""
+    __tablename__ = "payment_reminders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True)
+    amount_due_paise: Mapped[int] = mapped_column(Integer)
+    language: Mapped[str] = mapped_column(String(4))
+    text: Mapped[str] = mapped_column(String(600))
+    status: Mapped[str] = mapped_column(String(20), default="prepared")
+    channel: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    share_initiated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
 class TurnLog(Base):
     """Request-level idempotency: a repeated (session_id, request_id) replays the stored response."""
     __tablename__ = "voice_turn_log"
@@ -116,6 +168,12 @@ def _upgrade(bind):
     from sqlalchemy import inspect, text
     insp = inspect(bind)
     with bind.begin() as c:
+        if "products" in insp.get_table_names():
+            existing = {col["name"] for col in insp.get_columns("products")}
+            for name in ("selling_price_paise",):
+                if name not in existing: c.execute(text(f"ALTER TABLE products ADD COLUMN {name} INTEGER"))
+        if "stock_movements" in insp.get_table_names() and "sale_line_paise" not in {col["name"] for col in insp.get_columns("stock_movements")}:
+            c.execute(text("ALTER TABLE stock_movements ADD COLUMN sale_line_paise INTEGER"))
         for table in ("sales", "expenses", "payments"):
             if table in insp.get_table_names() and "voided_at" not in {col["name"] for col in insp.get_columns(table)}:
                 c.execute(text(f"ALTER TABLE {table} ADD COLUMN voided_at DATETIME"))

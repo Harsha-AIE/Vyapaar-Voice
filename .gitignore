@@ -7,3 +7,13 @@ __pycache__/
 .venv/
 .agent/
 *.wav
+.secret_key
+
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+.env.*
+!.env.example
+*.tsbuildinfo
