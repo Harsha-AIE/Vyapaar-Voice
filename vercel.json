@@ -1,0 +1,14 @@
+{
+  "experimentalServices": {
+    "app": {
+      "entrypoint": ".",
+      "framework": "vite",
+      "routePrefix": "/"
+    },
+    "backend": {
+      "entrypoint": "backend/app/main.py",
+      "framework": "fastapi",
+      "routePrefix": "/api"
+    }
+  }
+}
